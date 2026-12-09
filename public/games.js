@@ -1,0 +1,16 @@
+(()=>{
+const el=id=>document.getElementById(id), board=el('gameBoard'),msg=el('gameMessage');
+const modes=['رتّب الجملة','بطاقات الذاكرة','تحدّي الاستماع'];let mode=0,idx=0,chosen=[],order=[],flipped=false;
+function button(label,fn,cls='btn'){let b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b}
+function node(tag,text,dir){let n=document.createElement(tag);n.textContent=text;if(dir)n.dir=dir;return n}
+function move(){idx=(idx+1)%lessons.length;chosen=[];flipped=false;newOrder();draw()}
+function newOrder(){order=lessons[idx][3].split(' ').map((t,i)=>({t,i}));for(let j=order.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}if(order.every((x,i)=>x.i===i))order.reverse()}
+function draw(){board.replaceChildren();msg.textContent='';let l=lessons[idx];board.append(node('h3',modes[mode]+' · '+l[0]+' · '+(idx+1)+' / '+lessons.length));
+if(mode===0){board.append(node('p',l[4]));let answer=document.createElement('div');answer.className='tokens';answer.setAttribute('aria-label','الجملة المرتبة');chosen.forEach(x=>answer.append(button(x.t,()=>{chosen=chosen.filter(y=>y.i!==x.i);draw()},'')));board.append(answer);let pool=document.createElement('div');pool.className='tokens';order.filter(x=>!chosen.some(y=>y.i===x.i)).forEach(x=>pool.append(button(x.t,()=>{chosen.push(x);draw()},'')));board.append(pool);let a=document.createElement('div');a.className='gameActions';a.append(button('تحقق',()=>{msg.textContent=chosen.map(x=>x.t).join(' ')===l[3]?'ممتاز! الجملة صحيحة.':'حاول مرة أخرى، رتّب كل الكلمات.'}),button('إعادة ترتيب',()=>{chosen=[];draw()}));board.append(a)}
+if(mode===1){let card=button(flipped?l[4]:l[3],()=>{flipped=!flipped;draw()},'flash');card.dir=flipped?'rtl':'ltr';board.append(card,node('p','اضغط البطاقة لقلبها ومعرفة المعنى.'));board.append(button('🔊 استمع',()=>speak(l[3])))}
+if(mode===2){board.append(node('p','استمع ثم اختر الترجمة الصحيحة.'));board.append(button('🔊 تشغيل العبارة',()=>speak(l[3])));let opts=[l[4],lessons[(idx+1)%lessons.length][4],lessons[(idx+3)%lessons.length][4]];let offset=idx%3;opts.slice(offset).concat(opts.slice(0,offset)).forEach(t=>{let b=button(t,()=>{msg.textContent=t===l[4]?'إجابة صحيحة!':'حاول مرة ثانية.';b.classList.add(t===l[4]?'good':'bad')},'answer');board.append(b)})}
+let a=document.createElement('div');a.className='gameActions';a.append(button('التمرين التالي',move));board.append(a)}
+modes.forEach((m,i)=>{let b=button(m,()=>{mode=i;idx=0;chosen=[];flipped=false;newOrder();Array.from(el('gameTabs').children).forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});draw()},i===0?'on':'');b.setAttribute('aria-pressed',i===0);el('gameTabs').append(b)});newOrder();draw();
+function cert(){let n=lessons.filter((_,i)=>completed[i]===true).length;el('certStatus').textContent=n+' / '+lessons.length+' درس مكتمل';el('certButton').disabled=n!==lessons.length||!el('certName').value.trim();el('certDisplay').textContent=el('certName').value.trim()}
+el('certName').addEventListener('input',cert);el('certButton').onclick=()=>{cert();if(!el('certButton').disabled)window.print()};let original=stats;stats=function(){original();cert()};cert();
+})();
