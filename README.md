@@ -1,1 +1,21 @@
-# https-london-eye-academy-iq
+# London Eye Academy — أكاديمية عين لندن
+
+منصة تعليمية ثابتة، الإصدار السادس. لا تحتاج إلى مفتاح API أو تثبيت حزم.
+
+## GitHub + Netlify (الموصى به)
+1. أنشئ مستودعاً باسم london-eye-academy في حسابك leaiq331-boop على GitHub. يمكن أن يكون خاصاً إذا كانت صلاحيات ربط Netlify تسمح.
+2. فك ضغط الحزمة وارفع محتوياتها إلى جذر المستودع، بما فيها مجلد public وملف netlify.toml.
+3. من Netlify اختر Add new project ثم Import an existing project واختر GitHub والمستودع.
+4. Production branch: main. Base directory: اتركها فارغة. Build command: اتركها فارغة. Publish directory: public.
+5. اختر Deploy. تحقق من رابط netlify.app الذي يعرضه Netlify ومن عمل الدروس والألعاب والمدرب.
+6. ارفع التعديلات إلى فرع main ليبدأ النشر التلقائي. احتفظ بتاريخ Git للرجوع إلى النسخ السابقة.
+
+## الرفع المباشر
+ارفع مجلد public وحده بعد فك الضغط عبر Netlify Drop. لا يحتاج بناءً أو حزم npm.
+
+## تشغيل محلي
+افتح public/index.html أو استخدم خادماً محلياً:
+python -m http.server 8000 --directory public
+
+## ملاحظات
+التقدم مخزن في المتصفح، ولا يتزامن بين الأجهزة أو النطاقات. المدرب يعتمد على قواعد ثابتة. الصوت يعتمد على المتصفح وقد يستخدم خدمة التعرف الصوتي عند اختيار الميكروفون. لا يتضمن الموقع حسابات طلاب أو قاعدة بيانات مركزية.
