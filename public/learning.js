@@ -1,0 +1,31 @@
+const lessons=[
+['A1','التعارف','Introducing yourself','My name is Ali.','اسمي علي.','I ___ from Iraq.',['am','is','are'],0,'نستخدم am مع I.'],
+['A1','المقهى','Ordering coffee','Can I have a coffee, please?','ممكن قهوة؟','Can I have a coffee, ___?',['thanks','please','sorry'],1,'Please تجعل الطلب مهذباً.'],
+['A1','الأوقات','Daily routines','I get up at seven.','أكعد بالسبعة.','I get up ___ seven.',['in','on','at'],2,'at مع الساعة.'],
+['A2','السفر','Travel','Where is the nearest station?','وين أقرب محطة؟','Which word means حقيبة سفر؟',['Ticket','Suitcase','Platform'],1,'Suitcase حقيبة سفر.'],
+['A2','التسوق','Shopping','How much does it cost?','بيش هذا؟','How much ___ it cost?',['do','does','is'],1,'does مع it.'],
+['A2','الماضي','Yesterday','I went to university yesterday.','رحت للجامعة أمس.','I ___ to university yesterday.',['go','went','going'],1,'went هو ماضي go.'],
+['B1','الجامعة','University life','I have already submitted my assignment.','سلّمت واجبي بالفعل.','I have ___ submitted it.',['already','yesterday','ago'],0,'already مع المضارع التام.'],
+['B1','المقابلة','Job interview','I am interested in working with your team.','مهتم أشتغل ويا فريقكم.','I am interested ___ working here.',['on','in','at'],1,'interested in.'],
+['B1','النصائح','Giving advice','If I were you, I would practise daily.','لو أني مكانك أتدرب يومياً.','If I were you, I ___ practise.',['will','would','am'],1,'would مع الشرط الافتراضي.'],
+['B2','النقاش','Expressing opinions','Although I agree, there are some concerns.','رغم موافقتي، أكو بعض المخاوف.','___ it was difficult, we succeeded.',['Although','Because of','Despite of'],0,'Although تسبق جملة كاملة.'],
+['B2','الإنجليزية البريطانية','British expressions','That sounds brilliant!','هذا يبدو رائعاً!','In British English, brilliant often means:',['Terrible','Excellent','Expensive'],1,'brilliant تعني ممتاز في هذا السياق.'],
+['B2','الكتابة الرسمية','Formal emails','I would appreciate your prompt response.','أقدّر ردكم السريع.','Choose the formal request.',['Reply now!','I would appreciate your response.','Send it!'],1,'الصيغة الثانية رسمية ومهذبة.'],
+['C1','البحث العلمي','Academic English','The findings suggest a correlation.','تشير النتائج إلى وجود ارتباط.','Choose the cautious academic claim.',['This proves everything.','The findings suggest a link.','It is definitely true.'],1,'suggest تعبر عن استنتاج حذر.'],
+['C1','الحجج','Persuasive language','Notwithstanding these limitations, the study is valuable.','على الرغم من هذه القيود، الدراسة قيّمة.','Notwithstanding means:',['Because of','Regardless of','In addition to'],1,'Notwithstanding = despite.'],
+['C1','الدقة','Nuance','Her response was somewhat ambiguous.','كان ردها غامضاً إلى حد ما.','Ambiguous means:',['Unclear','Certain','Immediate'],0,'ambiguous يحتمل أكثر من معنى.'],
+['C2','الأسلوب','Advanced register','His remarks were a thinly veiled criticism.','كانت ملاحظاته نقداً غير مباشر يسهل ملاحظته.','Thinly veiled means:',['Completely hidden','Barely disguised','Entirely sincere'],1,'barely disguised = مستتر بشكل ضعيف.'],
+['C2','التعبير','Idiomatic precision','The proposal leaves much to be desired.','المقترح يحتاج تحسيناً كبيراً.','Leaves much to be desired implies:',['Excellent quality','Disappointing quality','High demand'],1,'تعبير نقدي يعني دون المستوى المطلوب.'],
+['C2','التحليل','Critical thinking','The evidence is compelling, albeit inconclusive.','الأدلة مقنعة، وإن لم تكن حاسمة.','Albeit means:',['Although','Therefore','Unless'],0,'albeit = although.']
+];
+const levels=['A1','A2','B1','B2','C1','C2'],levelNames=['مبتدئ','أساسي','متوسط','فوق المتوسط','متقدم','متقن'];
+let completed={};try{completed=JSON.parse(localStorage.getItem('lea-progress-v2')||'{}')||{}}catch{}
+let selected='A1',current=0;const by=id=>document.getElementById(id);
+function save(){try{localStorage.setItem('lea-progress-v2',JSON.stringify(completed))}catch{}}
+function stats(){let n=lessons.filter((_,i)=>completed[i]===true).length;by('xp').textContent=n*20;by('doneLessons').textContent=n+' / '+lessons.length;by('overallBar').style.width=(n/lessons.length*100)+'%';by('overallPercent').textContent=Math.round(n/lessons.length*100)+'%';}
+function renderLevels(){by('levelList').replaceChildren();levels.forEach((lv,i)=>{let b=document.createElement('button');b.className='levelpick'+(lv===selected?' selected':'');b.setAttribute('aria-pressed',lv===selected);b.innerHTML='<strong>'+lv+'</strong><span>'+levelNames[i]+'</span><small>'+lessons.filter((l,j)=>l[0]===lv&&completed[j]).length+' / 3 دروس</small>';b.onclick=()=>{selected=lv;renderLevels();renderLessonList()};by('levelList').append(b)})}
+function renderLessonList(){by('lessonList').replaceChildren();lessons.forEach((l,i)=>{if(l[0]!==selected)return;let b=document.createElement('button');b.className='studycard';b.innerHTML='<span class="studyicon">'+(completed[i]?'✓':'▶')+'</span><span><strong>'+l[1]+'</strong><small dir="ltr">'+l[2]+'</small></span><span class="studyxp">'+(completed[i]?'مكتمل':'+20 XP')+'</span>';b.onclick=()=>openLesson(i);by('lessonList').append(b)})}
+function openLesson(i){current=i;let l=lessons[i];by('lessonTitle').textContent=l[0]+' · '+l[1];by('lessonEnglish').textContent=l[3];by('lessonArabic').textContent=l[4];by('lessonQuestion').textContent=l[5];by('lessonResult').textContent='';by('lessonOptions').replaceChildren();l[6].forEach((o,j)=>{let b=document.createElement('button');b.className='answer';b.textContent=o;b.dir='ltr';b.onclick=()=>{if(j===l[7]){let fresh=!completed[i];completed[i]=true;save();stats();renderLevels();renderLessonList();by('lessonResult').textContent='أحسنت! '+l[8]+(fresh?' +20 XP':'');b.classList.add('good');Array.from(by('lessonOptions').children).forEach(x=>x.disabled=true)}else{b.classList.add('bad');b.disabled=true;by('lessonResult').textContent='حاول مرة ثانية!'}};by('lessonOptions').append(b)});by('lessonPanel').hidden=false;by('lessonPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+by('lessonSound').onclick=()=>speak(lessons[current][3]);by('closeLesson').onclick=()=>{by('lessonPanel').hidden=true;by('academyLearn').scrollIntoView({behavior:'smooth'})};
+by('dailyChallenge').onclick=()=>{let i=Math.floor(Date.now()/86400000)%lessons.length;selected=lessons[i][0];renderLevels();renderLessonList();openLesson(i)};
+renderLevels();renderLessonList();stats();
